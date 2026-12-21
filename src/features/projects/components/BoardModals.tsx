@@ -69,29 +69,32 @@ export const BoardModals = ({modals, actions}: BoardModalsProps) => {
                 />
             )}
             {/* New Task */}
-            <TaskModal
-                isOpen={modals.task.isOpen}
-                onClose={modals.task.onClose}
-                onCreate={actions.onCreateTask}
-                statusName={modals.task.statusName}
-            />
-
+            {modals.task.isOpen && (
+                <TaskModal
+                    isOpen={modals.task.isOpen}
+                    onClose={modals.task.onClose}
+                    onCreate={actions.onCreateTask}
+                    statusName={modals.task.statusName}
+                />
+            )}
             {/* New Status */}
-            <CreateStatusModal
-                isOpen={modals.status.isOpen}
-                onClose={modals.status.onClose}
-                onCreate={actions.onCreateStatus}
-                maxPosition={modals.status.maxPosition}
-            />
-
+            {modals.status.isOpen && (
+                <CreateStatusModal
+                    isOpen={modals.status.isOpen}
+                    onClose={modals.status.onClose}
+                    onCreate={actions.onCreateStatus}
+                    maxPosition={modals.status.maxPosition}
+                />
+            )}
             {/* Invite Collaborators */}
-            <InviteModal
-                isOpen={modals.invite.isOpen}
-                onClose={modals.invite.onClose}
-                onInvite={actions.onInvite}
-                error={modals.invite.error}
-            />
-
+            {modals.invite.isOpen && (
+                <InviteModal
+                    isOpen={modals.invite.isOpen}
+                    onClose={modals.invite.onClose}
+                    onInvite={actions.onInvite}
+                    error={modals.invite.error}
+                />
+            )}
             {/* Edit Task */}
             {modals.edit.task && (
                 <EditTaskModal
