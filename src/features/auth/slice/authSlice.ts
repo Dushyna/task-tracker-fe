@@ -4,6 +4,18 @@ import * as api from "../services/api";
 import type {PayloadAction} from "@reduxjs/toolkit";
 import {throwLocalizedAxiosError} from "../../../utils/apiErrorHandler";
 
+const setSessionFlag = () => {
+    if (typeof window !== "undefined" && typeof window.localStorage?.setItem === "function") {
+        window.localStorage.setItem("hasSession", "true");
+    }
+};
+
+const removeSessionFlag = () => {
+    if (typeof window !== "undefined" && typeof window.localStorage?.removeItem === "function") {
+        window.localStorage.removeItem("hasSession");
+    }
+};
+
 const initialState: AuthSliceState = {
     isAuthenticated: false,
     isInitialized: false,
@@ -32,7 +44,7 @@ export const authSlice = createAppSlice({
                 fulfilled: (state) => {
                     state.isAuthenticated = true;
                     state.loginErrorMessage = undefined;
-                    localStorage.setItem("hasSession", "true");
+                    setSessionFlag();
                 },
                 rejected: (state, action) => {
                     state.isAuthenticated = false;
@@ -50,12 +62,12 @@ export const authSlice = createAppSlice({
                 fulfilled: (state) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
-                    localStorage.removeItem("hasSession");
+                    removeSessionFlag();
                 },
                 rejected: (state) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
-                    localStorage.removeItem("hasSession");
+                    removeSessionFlag();
                 },
             }
         ),
@@ -95,13 +107,13 @@ export const authSlice = createAppSlice({
                     state.isAuthenticated = true;
                     state.user = action.payload;
                     state.isInitialized = true;
-                    localStorage.setItem("hasSession", "true");
+                    setSessionFlag();
                 },
                 rejected: (state) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
                     state.isInitialized = true;
-                    localStorage.removeItem("hasSession");
+                    removeSessionFlag();
                 },
             }
         ),
