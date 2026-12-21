@@ -12,6 +12,7 @@ import * as api from "../services/api";
 import {mapTaskFromApi} from "../mapper/mapper.ts";
 import {current, isDraft, type PayloadAction} from "@reduxjs/toolkit";
 import {throwLocalizedAxiosError} from "../../../utils/apiErrorHandler";
+import { createSelector } from "@reduxjs/toolkit";
 
 const initialState: TasksSliceState = {
     tasks: [],
@@ -417,22 +418,8 @@ export const tasksSlice = createAppSlice({
         // You can define your selectors here. These selectors receive the slice
         // state as their first argument.
         selectors: {
+            selectAllTasks: (state) => state.tasks,
             selectSearchQuery: (state) => state.searchQuery,
-            selectFilteredTasks: (state) => {
-                const query = state.searchQuery.toLowerCase().trim();
-                const markerId = state.selectedMarkerId;
-
-                return state.tasks.filter(task => {
-                    const matchesText = !query ||
-                        task.title.toLowerCase().includes(query) ||
-                        `#${task.taskNumber}`.includes(query);
-
-                    const matchesMarker = !markerId ||
-                        task.markers?.some(m => m.id === markerId);
-
-                    return matchesText && matchesMarker;
-                });
-            },
             selectSelectedMarkerId: (state) => state.selectedMarkerId,
             selectComments: (state) => state.comments,
             selectIsLoading: (state) => state.isLoading,
@@ -463,10 +450,30 @@ export const {
 
 // Selectors returned by `slice.selectors` take the root state as their first argument.
 export const {
+    selectAllTasks,
     selectSearchQuery,
-    selectFilteredTasks,
     selectSelectedMarkerId,
     selectComments,
     selectIsLoading,
     selectCreateTaskErrorMessage,
 } = tasksSlice.selectors;
+
+export const selectFilteredTasks = createSelector(
+    [selectAllTasks, selectSearchQuery, selectSelectedMarkerId],
+    (tasks, searchQuery, selectedMarkerId) => {
+        const query = searchQuery.toLowerCase().trim();
+
+        return tasks.filter((task) => {
+            const matchesText =
+                !query ||
+                task.title.toLowerCase().includes(query) ||
+                `#${task.taskNumber}`.includes(query);
+
+            const matchesMarker =
+                !selectedMarkerId ||
+                task.markers?.some((m) => m.id === selectedMarkerId);
+
+            return matchesText && matchesMarker;
+        });
+    }
+);

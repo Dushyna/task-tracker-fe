@@ -4,6 +4,18 @@ import * as api from "../services/api";
 import type {PayloadAction} from "@reduxjs/toolkit";
 import {throwLocalizedAxiosError} from "../../../utils/apiErrorHandler";
 
+const setSessionFlag = () => {
+    if (typeof window !== "undefined" && typeof window.localStorage?.setItem === "function") {
+        window.localStorage.setItem("hasSession", "true");
+    }
+};
+
+const removeSessionFlag = () => {
+    if (typeof window !== "undefined" && typeof window.localStorage?.removeItem === "function") {
+        window.localStorage.removeItem("hasSession");
+    }
+};
+
 const initialState: AuthSliceState = {
     isAuthenticated: false,
     isInitialized: false,
@@ -32,11 +44,11 @@ export const authSlice = createAppSlice({
                 fulfilled: (state) => {
                     state.isAuthenticated = true;
                     state.loginErrorMessage = undefined;
+                    setSessionFlag();
                 },
                 rejected: (state, action) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
-                    console.log(action.error);
                     state.loginErrorMessage = action.error.message;
                 },
             }
@@ -50,10 +62,12 @@ export const authSlice = createAppSlice({
                 fulfilled: (state) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
+                    removeSessionFlag();
                 },
                 rejected: (state) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
+                    removeSessionFlag();
                 },
             }
         ),
@@ -93,12 +107,13 @@ export const authSlice = createAppSlice({
                     state.isAuthenticated = true;
                     state.user = action.payload;
                     state.isInitialized = true;
+                    setSessionFlag();
                 },
-                rejected: (state, action) => {
+                rejected: (state) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
                     state.isInitialized = true;
-                    console.log("CheckAuth failed!", action.error.message);
+                    removeSessionFlag();
                 },
             }
         ),

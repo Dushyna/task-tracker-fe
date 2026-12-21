@@ -25,15 +25,15 @@ select:-webkit-autofill:hover,
 select:-webkit-autofill:focus,
 select:-webkit-autofill:active {
     -webkit-text-fill-color: #333333 !important;
-    -webkit-box-shadow: 0 0 0px 1000px white inset !important;
-    box-shadow: 0 0 0px 1000px white inset !important;
+    -webkit-box-shadow: 0 0 0 1000px white inset !important;
+    box-shadow: 0 0 0 1000px white inset !important;
     transition: background-color 5000s ease-in-out 0s;
 }
 
-/* Fix for autofill - Firefox */
-input:-moz-autofill,
-textarea:-moz-autofill,
-select:-moz-autofill {
+/* Fix for autofill - Firefox & standard browsers */
+input:autofill,
+textarea:autofill,
+select:autofill {
     color: #333333 !important;
 }
 

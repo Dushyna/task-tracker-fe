@@ -11,7 +11,11 @@ export default defineConfig({
         "process.env.VITE_API_URL": JSON.stringify("/api/v1"),
         "import.meta.env.VITE_API_URL": JSON.stringify("/api/v1"),
     },
+    esbuild: {
+        drop: ["console", "debugger"],
+    },
     build: {
+        sourcemap: false,
         rollupOptions: {
             output: {
                 manualChunks(id) {
