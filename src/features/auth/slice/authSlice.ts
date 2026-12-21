@@ -32,11 +32,11 @@ export const authSlice = createAppSlice({
                 fulfilled: (state) => {
                     state.isAuthenticated = true;
                     state.loginErrorMessage = undefined;
+                    localStorage.setItem("hasSession", "true");
                 },
                 rejected: (state, action) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
-                    console.log(action.error);
                     state.loginErrorMessage = action.error.message;
                 },
             }
@@ -50,10 +50,12 @@ export const authSlice = createAppSlice({
                 fulfilled: (state) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
+                    localStorage.removeItem("hasSession");
                 },
                 rejected: (state) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
+                    localStorage.removeItem("hasSession");
                 },
             }
         ),
@@ -93,12 +95,13 @@ export const authSlice = createAppSlice({
                     state.isAuthenticated = true;
                     state.user = action.payload;
                     state.isInitialized = true;
+                    localStorage.setItem("hasSession", "true");
                 },
-                rejected: (state, action) => {
+                rejected: (state) => {
                     state.isAuthenticated = false;
                     state.user = undefined;
                     state.isInitialized = true;
-                    console.log("CheckAuth failed!", action.error.message);
+                    localStorage.removeItem("hasSession");
                 },
             }
         ),

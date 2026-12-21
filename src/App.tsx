@@ -19,7 +19,7 @@ function App() {
 
     return (
         <div className="relative min-h-screen bg-[#020617] overflow-x-clip">
-            <div className="fixed inset-0 bg-[url(/background.png)] bg-cover bg-center bg-fixed opacity-50"></div>
+            <div className="fixed inset-0 bg-[url(/background.webp)] bg-cover bg-center bg-fixed opacity-50"></div>
 
             {isHomePage && (<AnimatedStripes/>)}
 

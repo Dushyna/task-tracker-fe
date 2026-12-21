@@ -13,7 +13,9 @@ const Layout: React.FC<LayoutProps> = ({children}) => {
     const {t} = useTranslation();
 
     useEffect(() => {
-        dispatch(checkAuth());
+        if (localStorage.getItem("hasSession")) {
+            dispatch(checkAuth());
+        }
     }, [dispatch]);
 
     return (

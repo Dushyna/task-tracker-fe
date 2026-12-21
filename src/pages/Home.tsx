@@ -1,9 +1,10 @@
-import {useState} from "react";
+import {lazy, Suspense, useState} from "react";
 import {Link} from "react-router-dom";
-import List from "../components/List";
-import CardModal from "../components/List/CardModal";
 import {usePageTitle} from "../app/customHooks/usePageTitle.ts";
 import {useTranslation, Trans} from "react-i18next";
+
+const List = lazy(() => import("../components/List"));
+const CardModal = lazy(() => import("../components/List/CardModal"));
 
 interface Column {
     id: string;
@@ -93,16 +94,18 @@ export default function Home() {
             </div>
 
             <div className="flex flex-row gap-6 p-8 items-start">
-                {columns.map((column) => (
-                    <List
-                        key={column.id}
-                        id={column.id}
-                        title={column.title}
-                        cards={column.cards}
-                        onUpdateCards={handleUpdateCards}
-                        onCardClick={setSelectedCard}
-                    />
-                ))}
+                <Suspense fallback={<div className="w-[300px] h-32 rounded-2xl bg-slate-900/40 animate-pulse"/>}>
+                    {columns.map((column) => (
+                        <List
+                            key={column.id}
+                            id={column.id}
+                            title={column.title}
+                            cards={column.cards}
+                            onUpdateCards={handleUpdateCards}
+                            onCardClick={setSelectedCard}
+                        />
+                    ))}
+                </Suspense>
                 {isAddingList ? (
                     <div
                         className="w-[300px] bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-cyan-400/30 p-4 shadow-[0_0_30px_rgba(6,182,212,0.2)]">
@@ -150,7 +153,9 @@ export default function Home() {
                 )}
             </div>
             {selectedCard && (
-                <CardModal card={selectedCard} onClose={() => setSelectedCard(null)}/>
+                <Suspense fallback={null}>
+                    <CardModal card={selectedCard} onClose={() => setSelectedCard(null)}/>
+                </Suspense>
             )}
         </>
     );
