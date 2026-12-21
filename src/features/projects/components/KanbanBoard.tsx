@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from "react";
+import {lazy, Suspense, useEffect, useMemo, useState} from "react";
 import {useParams} from "react-router-dom";
 import {DndContext, DragOverlay} from "@dnd-kit/core";
 import {SortableContext, verticalListSortingStrategy} from "@dnd-kit/sortable";
@@ -24,7 +24,6 @@ import {
 import {SortableTask} from "./SortableTask.tsx";
 
 import {BoardHeader} from "./BoardHeader.tsx";
-import {BoardModals} from "./BoardModals.tsx";
 
 import {useKanbanDnd} from "../hooks/useKanbanDnd";
 import {useKanbanActions} from "../hooks/useKanbanActions";
@@ -38,6 +37,9 @@ export default function KanbanBoard() {
     const dispatch = useAppDispatch();
     const {t} = useTranslation();
 
+    const BoardModals = lazy(() =>
+        import("./BoardModals.tsx").then((m) => ({default: m.BoardModals}))
+    );
     const tasks = useAppSelector(selectFilteredTasks);
     const searchQuery = useAppSelector(selectSearchQuery);
     const project = useAppSelector(selectCurrentProject);
@@ -79,20 +81,33 @@ export default function KanbanBoard() {
     }, [projectId, dispatch]);
 
     const tasksByStatus = useMemo(() => {
-        return statuses.reduce(
-            (acc, status) => ({
-                ...acc,
-                [status.id]: tasks.filter((t) => t.statusId === status.id),
-            }),
-            {} as Record<string, typeof tasks>
-        );
+        const grouped: Record<string, typeof tasks> = {};
+        for (const status of statuses) {
+            grouped[status.id] = [];
+        }
+        for (const task of tasks) {
+            if (grouped[task.statusId]) {
+                grouped[task.statusId].push(task);
+            }
+        }
+        return grouped;
     }, [tasks, statuses]);
 
     if (isLoading && statuses.length === 0) {
         return (
-            <div className="h-screen flex items-center justify-center bg-black/50 backdrop-blur-sm">
-                <div className="text-cyan-400 animate-pulse font-black uppercase tracking-widest">
-                    {t("kanbanBoard.loadingColumns")}
+            <div className="h-screen flex flex-col bg-transparent border border-cyan-900/50 rounded-2xl p-4 overflow-hidden">
+                <div className="h-14 w-full bg-slate-900/60 rounded-xl animate-pulse mb-6" />
+                <div className="flex gap-4 overflow-hidden">
+                    {[1, 2, 3].map((i) => (
+                        <div
+                            key={i}
+                            className="w-[300px] shrink-0 h-[420px] bg-slate-900/50 border border-cyan-500/20 rounded-2xl p-4 space-y-3 animate-pulse"
+                        >
+                            <div className="h-6 w-1/2 bg-slate-800 rounded-lg" />
+                            <div className="h-24 w-full bg-slate-800/80 rounded-xl" />
+                            <div className="h-24 w-full bg-slate-800/60 rounded-xl" />
+                        </div>
+                    ))}
                 </div>
             </div>
         );
@@ -164,60 +179,62 @@ export default function KanbanBoard() {
                 </DragOverlay>
             </DndContext>
 
-            <BoardModals
-                modals={{
-                    task: {
-                        isOpen: modalOpen,
-                        statusId: currentStatusId,
-                        statusName: statuses.find((s) => s.id === currentStatusId)?.name || "",
-                        onClose: () => setModalOpen(false),
-                    },
-                    status: {
-                        isOpen: statusModalOpen,
-                        onClose: () => setStatusModalOpen(false),
-                        maxPosition: statuses.length,
-                    },
-                    invite: {
-                        isOpen: isInviteModalOpen,
-                        onClose: () => setIsInviteModalOpen(false),
-                        error: inviteError,
-                    },
-                    edit: {
-                        taskId: editingTaskId,
-                        task: tasks.find((t) => t.id === editingTaskId),
-                        onClose: () => setEditingTaskId(null),
-                    },
-                    deleteStatus: {
-                        status: statusToDelete,
-                        onClose: () => setStatusToDelete(null),
-                    },
-                    logs: {
-                        isOpen: isLogsModalOpen,
-                        onClose: () => setIsLogsModalOpen(false),
-                        projectId: projectId!,
-                    },
-                }}
-                actions={{
-                    onCreateTask: async (title, desc) => {
-                        await handleCreateTask(title, desc, currentStatusId!);
-                        setModalOpen(false);
-                    },
-                    onCreateStatus: async (name, pos) => {
-                        try {
-                            await dispatch(createTaskStatus({name, position: pos, projectId: projectId!})).unwrap();
-                            setStatusModalOpen(false);
-                        } catch (error) {
-                            console.error("Status creation failed:", error);
-                        }
-                    },
-                    onInvite: (email, role) => {
-                        handleInvite(projectId!, email, role).then((res) => {
-                            if (res.meta.requestStatus === "fulfilled") setIsInviteModalOpen(false);
-                        });
-                    },
-                    onDeleteStatus: handleDeleteStatus,
-                }}
-            />
+            <Suspense fallback={null}>
+                <BoardModals
+                    modals={{
+                        task: {
+                            isOpen: modalOpen,
+                            statusId: currentStatusId,
+                            statusName: statuses.find((s) => s.id === currentStatusId)?.name || "",
+                            onClose: () => setModalOpen(false),
+                        },
+                        status: {
+                            isOpen: statusModalOpen,
+                            onClose: () => setStatusModalOpen(false),
+                            maxPosition: statuses.length,
+                        },
+                        invite: {
+                            isOpen: isInviteModalOpen,
+                            onClose: () => setIsInviteModalOpen(false),
+                            error: inviteError,
+                        },
+                        edit: {
+                            taskId: editingTaskId,
+                            task: tasks.find((t) => t.id === editingTaskId),
+                            onClose: () => setEditingTaskId(null),
+                        },
+                        deleteStatus: {
+                            status: statusToDelete,
+                            onClose: () => setStatusToDelete(null),
+                        },
+                        logs: {
+                            isOpen: isLogsModalOpen,
+                            onClose: () => setIsLogsModalOpen(false),
+                            projectId: projectId!,
+                        },
+                    }}
+                    actions={{
+                        onCreateTask: async (title, desc) => {
+                            await handleCreateTask(title, desc, currentStatusId!);
+                            setModalOpen(false);
+                        },
+                        onCreateStatus: async (name, pos) => {
+                            try {
+                                await dispatch(createTaskStatus({name, position: pos, projectId: projectId!})).unwrap();
+                                setStatusModalOpen(false);
+                            } catch (error) {
+                                console.error("Status creation failed:", error);
+                            }
+                        },
+                        onInvite: (email, role) => {
+                            handleInvite(projectId!, email, role).then((res) => {
+                                if (res.meta.requestStatus === "fulfilled") setIsInviteModalOpen(false);
+                            });
+                        },
+                        onDeleteStatus: handleDeleteStatus,
+                    }}
+                />
+            </Suspense>
             {statusesError && (
                 <NotificationModal
                     title={t("kanbanBoard.accessDenied")}
